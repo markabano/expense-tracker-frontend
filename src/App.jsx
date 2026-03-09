@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext.context";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Layout from "./layout/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import "./index.css";
 
@@ -17,7 +18,9 @@ function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <Dashboard />
+                <Layout>
+                  <Dashboard />
+                </Layout>
               </ProtectedRoute>
             }
           />

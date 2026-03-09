@@ -8,19 +8,33 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setError("");
     setIsLoading(true);
 
-    setTimeout(async () => {
+    try {
       await login(form);
-      setIsLoading(false);
       navigate("/");
-    }, 1000);
+    } catch (err) {
+      console.error(err);
+
+      if (err.response) {
+        setError(err.response.data.message || "Invalid credentials");
+      } else if (err.request) {
+        setError("Network error. Please check your connection.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    }
+
+    setIsLoading(false);
   };
 
   const inputVariants = {
@@ -29,11 +43,7 @@ export default function Login() {
   };
 
   const buttonVariants = {
-    hover: {
-      scale: 1.02,
-      boxShadow:
-        "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
-    },
+    hover: { scale: 1.02 },
     tap: { scale: 0.98 },
     initial: { opacity: 0, y: 20 },
     animate: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2 } },
@@ -41,74 +51,40 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
-      {/* Background blobs */}
-      <motion.div
-        className="absolute -top-32 -left-32 h-64 w-64 sm:h-96 sm:w-96 bg-blue-500/30 rounded-full blur-3xl mix-blend-multiply"
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
-      <motion.div
-        className="absolute -bottom-32 -right-32 h-64 w-64 sm:h-96 sm:w-96 bg-indigo-500/30 rounded-full blur-3xl mix-blend-multiply"
-        animate={{
-          scale: [1.2, 1, 1.2],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1,
-        }}
-      />
-
       {/* Login Card */}
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{ duration: 0.6 }}
         className="relative w-full max-w-sm sm:max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl p-6 sm:p-8"
       >
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-center mb-6 sm:mb-8"
-        >
-          <motion.h2
-            className="text-2xl sm:text-3xl font-bold text-white mb-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
+        <div className="text-center mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">
             Welcome Back
-          </motion.h2>
-
-          <motion.p
-            className="text-slate-300 text-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
+          </h2>
+          <p className="text-slate-300 text-sm mt-1">
             Please sign in to your account
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
+
+        {/* ERROR MESSAGE */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mb-4 p-3 text-sm text-red-300 bg-red-500/20 border border-red-500/40 rounded-lg"
+            >
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Email */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
+          <div>
             <label className="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wider">
               Email Address
             </label>
@@ -125,14 +101,10 @@ export default function Login() {
               initial="blur"
               animate="blur"
             />
-          </motion.div>
+          </div>
 
           {/* Password */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-          >
+          <div>
             <label className="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wider">
               Password
             </label>
@@ -151,24 +123,22 @@ export default function Login() {
                 animate="blur"
               />
 
-              <motion.button
+              <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-3 text-slate-400 hover:text-white"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
               >
                 👁
-              </motion.button>
+              </button>
             </div>
-          </motion.div>
+          </div>
 
           {/* Submit */}
           <motion.button
             type="submit"
             disabled={isLoading}
-            className={`w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-lg shadow-lg ${
-              isLoading ? "opacity-80 cursor-not-allowed" : ""
+            className={`w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-lg shadow-lg ${
+              isLoading ? "opacity-70 cursor-not-allowed" : ""
             }`}
             variants={buttonVariants}
             initial="initial"
@@ -180,7 +150,6 @@ export default function Login() {
               {isLoading ? (
                 <motion.span
                   key="loading"
-                  className="flex items-center justify-center"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -202,31 +171,15 @@ export default function Login() {
         </form>
 
         {/* Footer */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="mt-6 text-center text-sm text-slate-400"
-        >
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            Don't have an account?{" "}
-            <span
-              className="text-blue-400 hover:text-white cursor-pointer"
-              onClick={() => navigate("/register")}
-            >
-              Register
-            </span>
-          </motion.div>
-          <motion.div
-            className="mt-3"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+        <div className="mt-6 text-center text-sm text-slate-400">
+          Don't have an account?{" "}
+          <span
+            className="text-blue-400 hover:text-white cursor-pointer"
+            onClick={() => navigate("/register")}
           >
-            <a href="#" className="hover:text-white">
-              Forgot your password?
-            </a>
-          </motion.div>
-        </motion.div>
+            Register
+          </span>
+        </div>
       </motion.div>
     </div>
   );
